@@ -1,6 +1,15 @@
+# Core dependencies
 torch>=2.0.0
 transformers>=4.30.0
+accelerate
+datasets
+sentencepiece
 pyyaml
 sacrebleu
-datasets
-pytest
+
+# Development dependencies
+pytest>=7.0
+black>=22.0
+isort>=5.0
+flake8>=4.0
+mypy>=0.990
