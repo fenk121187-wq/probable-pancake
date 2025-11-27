@@ -1,0 +1,11 @@
+iterations: 2
+samples_k: 3
+delta: 0.05
+lambda_unc: 1.0
+lambda_tool: 0.5
+lambda_rep: 0.1
+gamma: 0.1
+C: 3
+batch_size: 4
+learning_rate: 1e-5
+device: cpu

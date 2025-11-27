@@ -1,0 +1,156 @@
+GitHub Copilot Chat Assistant — I can scaffold this repository for the Agent0 self‑evolutionary framework. A couple quick questions before I create files for you:
+
+1) Do you want a full runnable code implementation (experimental, research-grade) now or just a documented scaffold with code stubs and docs?  
+2) Repository name and visibility? (suggested: agent0; public or private)  
+3) Preferred license? (suggested: MIT)  
+4) Preferred language / framework? (suggested: Python + PyTorch + Hugging Face Transformers)  
+
+While you answer, here’s a concrete repo scaffold I recommend plus key example files and short code stubs you can review. Tell me which parts you want created now.
+
+Proposed repository: agent0
+- Purpose: Implement + reproduce the Agent0 self-evolution framework (Curriculum Agent πθ and Executor Agent πϕ), with docs, experiments, and reproducible training scripts.
+
+Top-level tree (recommended)
+- README.md
+- LICENSE
+- .gitignore
+- requirements.txt
+- pyproject.toml (optional)
+- Dockerfile
+- Makefile
+- configs/
+  - default.yaml
+  - src/agent0/
+    - __init__.py
+      - agents/
+          - curriculum_agent.py
+              - executor_agent.py
+                - rl/
+                    - grpo.py
+                        - adpo.py
+                          - tools/
+                              - code_interpreter.py
+                                - data/
+                                    - curation.py
+                                      - metrics.py
+                                        - utils.py
+                                          - train.py
+                                          - notebooks/
+                                            - demo_overview.ipynb
+                                            - docs/
+                                              - architecture.md
+                                                - algorithm_1.md
+                                                - figures/
+                                                  - figure2.svg (placeholder)
+                                                  - examples/
+                                                    - run_local.sh
+                                                    - tests/
+                                                      - test_metrics.py
+                                                      - .github/
+                                                        - workflows/ci.yml
+
+                                                        Key file contents (summaries + small stubs)
+
+                                                        1) README.md (overview + quickstart)
+                                                        - Short description of Agent0, references to the paper sections (3.1–3.3), how to run a local skeleton training, config descriptions, expected outputs (checkpoints, logs).
+                                                        - Quickstart example:
+                                                          - python -m venv .venv && pip install -r requirements.txt
+                                                            - python src/agent0/train.py --config configs/default.yaml --mode debug
+
+                                                            2) configs/default.yaml (hyperparams)
+                                                            - iterations: T
+                                                            - samples_k: k
+                                                            - δ: 0.05
+                                                            - λ_unc, λ_tool, λ_rep
+                                                            - γ, C
+                                                            - batch_size, learning_rate
+                                                            - device: cuda
+
+                                                            3) src/agent0/agents/curriculum_agent.py (skeleton)
+                                                            - CurriculumAgent class:
+                                                              - init loads a base LLM (transformers.AutoModelForCausalLM) or local policy wrapper
+                                                                - generate_tasks(batch_size): sample prompts
+                                                                  - compute_reward_rc(x, executor): compute R_unc (via self_consistency), R_tool (via counting tool markers), R_rep (uses BLEU distances) and R_format check
+                                                                    - train_grpo(X, rewards): call GRPO optimizer stub
+
+                                                                    4) src/agent0/agents/executor_agent.py (skeleton)
+                                                                    - ExecutorAgent class:
+                                                                      - rollout(x, k, tool): produce k full multi-turn trajectories with tool-call detection,
+                                                                        - multi_turn_rollout handles pausing on tool tags, invoking code_interpreter, feeding back outputs, and continuing generation
+                                                                          - compute_pseudo_labels(trajectories): majority voting compute p_hat
+                                                                            - train_adpo(dataset): uses ADPO loss wrapper to update policy using scaled advantages
+
+                                                                            5) src/agent0/rl/grpo.py (skeleton)
+                                                                            - GRPO loss and update step (placeholder functions + clear TODO to implement or link to library)
+                                                                            - interface: update_policy(policy, trajectories, advantages, lr, clip_eps)
+
+                                                                            6) src/agent0/rl/adpo.py (skeleton)
+                                                                            - ADPO logic:
+                                                                              - ambiguity-aware advantage scaling: f(p_hat) function configurable (e.g., linear or sigmoid)
+                                                                                - policy update function that integrates scaled advantages and weighting by p_hat
+
+                                                                                7) src/agent0/tools/code_interpreter.py
+                                                                                - Safe execution stub:
+                                                                                  - execute_code(code: str) -> (stdout, stderr, result_tag)
+                                                                                    - Placeholder sandbox (notes on using docker/Firejail or remote execution) and unit tests to validate
+                                                                                      - Mark code output with the expected token prefix (e.g., "```output\n...```") to be detected by training loop
+
+                                                                                      8) src/agent0/data/curation.py
+                                                                                      - pool generation: sample X_pool from CurriculumAgent
+                                                                                      - compute p_hat for each x by sampling Executor k responses
+                                                                                      - filter dataset D(t) where |p_hat - 0.5| <= δ
+                                                                                      - create dataset entries (x, p_hat, y_tilde)
+
+                                                                                      9) src/agent0/metrics.py
+                                                                                      - self_consistency function (count majority votes)
+                                                                                      - count_tool_calls(y) (count '```output' or code markers)
+                                                                                      - repetition_penalty via BLEU distances (uses sacrebleu or nltk)
+                                                                                      - utilities to compute composite reward in Eq. (5)
+
+                                                                                      10) src/agent0/train.py
+                                                                                      - CLI entrypoint
+                                                                                      - orchestrates iterations T:
+                                                                                        - Curriculum Evolution: generate batch X, compute RC for each x using current Executor, update Curriculum policy via GRPO
+                                                                                          - Executor Evolution: freeze curriculum, generate X_pool, filter D(t), for each batch generate k trajectories, compute R_i = I(o_i == y_tilde), compute advantages, scale with f(p_hat), update Executor via ADPO
+                                                                                          - Logging to wandb or tensorboard (optional)
+
+                                                                                          11) docs/architecture.md and docs/algorithm_1.md
+                                                                                          - Include Algorithm 1 pseudo-code (the text you gave) in formatted markdown.
+                                                                                          - Figure2 placeholder and description of the virtuous cycle and tool integration.
+
+                                                                                          12) tests/test_metrics.py
+                                                                                          - Unit tests for p_hat computation, R_unc formula, R_tool counting, and repetition penalty clustering functions.
+
+                                                                                          13) CI: .github/workflows/ci.yml
+                                                                                          - Runs tests, flake8/black, installs minimal deps.
+
+                                                                                          14) Dockerfile + Makefile
+                                                                                          - Dockerfile for reproducible env.
+                                                                                          - Makefile targets: install, test, run-local.
+
+                                                                                          Example code snippets (very short)
+
+                                                                                          - compute self-consistency:
+                                                                                            def self_consistency(votes):
+                                                                                                  from collections import Counter
+                                                                                                        cnt = Counter(votes)
+                                                                                                              y_tilde, count = cnt.most_common(1)[0]
+                                                                                                                    p_hat = count / len(votes)
+                                                                                                                          return y_tilde, p_hat
+
+                                                                                                                          - R_unc:
+                                                                                                                            R_unc = 1 - 2 * abs(p_hat - 0.5)
+
+                                                                                                                            - R_tool:
+                                                                                                                              R_tool = gamma * min(N_tool(y), C)
+
+                                                                                                                              - Composite R_C:
+                                                                                                                                R_C = R_format(x) * max(0, lambda_unc * R_unc + lambda_tool * R_tool - R_rep)
+
+                                                                                                                                Deliverables I can create now (choose one or more)
+                                                                                                                                - A ready-to-push GitHub repo under your handle (fenk121187-wq) with the full scaffold and file contents above (stubs + docs + CI). I will use the repository name you confirm and set visibility you choose. I will add an MIT license by default unless you specify otherwise.
+                                                                                                                                - A ZIP of the scaffold for local download.
+                                                                                                                                - Only the README + docs + configs (no code stubs).
+                                                                                                                                - A minimal runnable prototype (very small experiment using toy LLM such as GPT2-small and simplified GRPO/ADPO) — note: this prototype will be research-grade and need substantial compute; I’ll include clear warnings.
+
+                                                                                                                                Next step: tell me answers to the 4 quick questions above and which deliverable you want. If you want me to create the repo now, confirm repo name, visibility, license, and whether I should push it under your GitHub username fenk121187-wq.
