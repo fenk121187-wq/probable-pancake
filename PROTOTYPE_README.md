@@ -5,6 +5,25 @@ This prototype demonstrates a minimal, fully local loop for Agent0:
 - `synthesize_dataset.py` — creates `data/problems.jsonl` with small tasks (factorial, is_prime, fib, sum_list).
 - `train_prototype.py` — loads those problems, generates trivial candidate implementations (stubs), runs tests, and stores passing solutions in `prototypes/successes/`.
 
+Language model toy prototype
+---------------------------
+
+- `synthesize_corpus.py` — creates a small text corpus at `data/corpus.txt` for LM fine-tuning.
+- `train_lm.py` — debug-friendly GPT-2 fine-tuning script using Hugging Face Trainer. Use `--dry_run` to only tokenize and validate the pipeline before training.
+
+How to run the LM prototype (safe debug):
+
+```bash
+python -m src.agent0.prototype.synthesize_corpus
+python -m src.agent0.prototype.train_lm --dry_run --corpus data/corpus.txt
+```
+
+To run a short training job (may be slow on CPU):
+
+```bash
+python -m src.agent0.prototype.train_lm --corpus data/corpus.txt --output_dir prototypes/gpt2_small --num_train_epochs 1
+```
+
 How to run (safe local demo):
 
 ```bash

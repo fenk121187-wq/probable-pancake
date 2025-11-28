@@ -9,3 +9,13 @@ C: 3
 batch_size: 16
 learning_rate: 1e-5
 device: cpu
+
+# Language model fine-tuning defaults (toy prototype)
+lm:
+	model_name: gpt2
+	block_size: 128
+	per_device_train_batch_size: 2
+	num_train_epochs: 1
+	learning_rate: 5e-5
+	max_train_samples: 100
+	output_dir: prototypes/gpt2_small

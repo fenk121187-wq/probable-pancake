@@ -17,6 +17,11 @@ import subprocess
 import textwrap
 from pathlib import Path
 from typing import Dict
+import logging
+
+from src.agent0.rl.grpo import update_policy as grpo_update
+from src.agent0.rl.adpo import update_policy as adpo_update
+from src.agent0 import metrics
 
 
 DATA_PATH = Path("data/problems.jsonl")
@@ -151,6 +156,41 @@ def main():
     print("Summary:")
     for k, v in results.items():
         print(f"  {k}: {'PASS' if v else 'FAIL'}")
+
+    # --- Prototype RL integration (GRPO / ADPO stubs) ---
+    logger = logging.getLogger("agent0.prototype.train_prototype")
+    logger.info("Running prototype RL integration: collecting rewards and calling update stubs")
+
+    # Prepare data for GRPO (curriculum) and ADPO (executor)
+    tasks = [p["prompt"] for p in problems]
+    rewards = [1.0 if results.get(p["id"], False) else 0.0 for p in problems]
+
+    # Call GRPO update stub (Curriculum update)
+    try:
+        grpo_stats = grpo_update(model=None, tasks=tasks, rewards=rewards, log_probs=None)
+        logger.info(f"GRPO update stats: {grpo_stats}")
+    except Exception as e:
+        logger.exception("GRPO update failed (stub)")
+
+    # For ADPO, build simple trajectories and p_hats
+    trajectories = []
+    p_hats = []
+    adpo_rewards = []
+    for p in problems:
+        pid = p["id"]
+        passed = results.get(pid, False)
+        # Create a single mock trajectory per problem for the prototype
+        traj = {"transcript": ["candidate code"], "final_answer": "<impl>", "success": passed}
+        trajectories.append([traj])
+        p_hat = 1.0 if passed else 0.0
+        p_hats.append(p_hat)
+        adpo_rewards.append(1.0 if passed else 0.0)
+
+    try:
+        adpo_stats = adpo_update(model=None, trajectories=trajectories, rewards=adpo_rewards, p_hats=p_hats, log_probs=None)
+        logger.info(f"ADPO update stats: {adpo_stats}")
+    except Exception:
+        logger.exception("ADPO update failed (stub)")
 
 
 if __name__ == "__main__":

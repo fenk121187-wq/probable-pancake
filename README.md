@@ -60,6 +60,22 @@ python -m src.agent0.prototype.synthesize_dataset
 python -m src.agent0.prototype.train_prototype
 ```
 
+LM prototype (toy fine-tune)
+----------------------------
+
+Generate a small corpus and run a dry-run tokenization to validate the pipeline:
+
+```bash
+python -m src.agent0.prototype.synthesize_corpus
+python -m src.agent0.prototype.train_lm --dry_run --corpus data/corpus.txt
+```
+
+Run a short training job (recommended only on GPU or with small epochs on CPU):
+
+```bash
+python -m src.agent0.prototype.train_lm --corpus data/corpus.txt --output_dir prototypes/gpt2_small --num_train_epochs 1
+```
+
 ## Available Make Commands
 
 ```bash
